@@ -16,7 +16,7 @@ inputs:
     default: .
   version:
     description: The version of Purrallel. The default was tested together with this action
-    default: "0.12.0"
+    default: "0.13.0"
 runs:
   using: composite
   steps:
