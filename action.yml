@@ -3,6 +3,10 @@
 # credentials of its cache only to actions.
 name: Purrallel
 description: Runs a slow Playwright suite in sealed copies side by side, and remembers how long each test takes
+# The listing in GitHub's Marketplace shows a blank square without these two.
+branding:
+  icon: layers
+  color: orange
 inputs:
   run:
     description: What stands behind "npx purrallel", such as "playwright test"
