@@ -1,0 +1,57 @@
+# Runs Purrallel, and keeps what it learned for the next run: how long each test takes, the last good commit on
+# main, and the day of the first run. A step that says "run:" cannot keep it, because GitHub gives the
+# credentials of its cache only to actions.
+name: Purrallel
+description: Runs a slow Playwright suite in sealed copies side by side, and remembers how long each test takes
+inputs:
+  run:
+    description: What stands behind "npx purrallel", such as "playwright test"
+    required: true
+  folder:
+    description: The folder where the tests run
+    default: .
+  version:
+    description: The version of Purrallel. The default was tested together with this action
+    default: "0.12.0"
+runs:
+  using: composite
+  steps:
+    # Each suite has entries of its own. Of two that run at the same time, the later one would otherwise wipe out
+    # what the other one learned.
+    - id: suite
+      shell: bash
+      env:
+        PURRALLEL_FOLDER: ${{ inputs.folder }}
+        PURRALLEL_RUN: ${{ inputs.run }}
+      run: |
+        suite=$(echo "$PURRALLEL_FOLDER ${PURRALLEL_RUN#*playwright test}" | cksum | cut -d' ' -f1)
+        echo "key=purrallel-$suite-" >> "$GITHUB_OUTPUT"
+    # The newest entry that begins so. GitHub looks on this branch first, and then on main.
+    - id: own
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/purrallel/*.json
+        key: ${{ steps.suite.outputs.key }}
+        restore-keys: ${{ steps.suite.outputs.key }}
+    # A command that is new may choose tests that another one knows.
+    - if: steps.own.outputs.cache-matched-key == ''
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/purrallel/*.json
+        key: purrallel-
+        restore-keys: purrallel-
+    - id: tests
+      shell: bash
+      working-directory: ${{ inputs.folder }}
+      env:
+        PURRALLEL_RUN: ${{ inputs.run }}
+        PURRALLEL_VERSION: ${{ inputs.version }}
+      run: |
+        echo "now=$(date +%s%N)" >> "$GITHUB_OUTPUT"
+        npx --yes --package="purrallel@$PURRALLEL_VERSION" --call "purrallel $PURRALLEL_RUN"
+    # An entry cannot be changed, so every run saves a new one. A red run knows the times as well.
+    - if: always() && steps.tests.outputs.now
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/purrallel/*.json
+        key: ${{ steps.suite.outputs.key }}${{ steps.tests.outputs.now }}
