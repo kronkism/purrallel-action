@@ -1,7 +1,7 @@
 # Runs Purrallel, and keeps what it learned for the next run: how long each test takes, the last good commit on
 # main, and the day of the first run. A step that says "run:" cannot keep it, because GitHub gives the
 # credentials of its cache only to actions.
-name: Purrallel
+name: Purrallel for Playwright
 description: Runs a slow Playwright suite in sealed copies side by side, and remembers how long each test takes
 # The listing in GitHub's Marketplace shows a blank square without these two.
 branding:
