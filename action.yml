@@ -1,6 +1,6 @@
 # Runs Purrallel, and keeps what it learned for the next run: how long each test takes, the last good commit on
-# main, and when the key was last found good. A step that says "run:" cannot keep it, because GitHub gives the
-# credentials of its cache only to actions.
+# main, when the key was last found good, and what Lean keeps of its proofs. A step that says "run:" cannot keep it,
+# because GitHub gives the credentials of its cache only to actions.
 name: Purrallel for Playwright
 description: Runs a slow Playwright suite in sealed copies side by side, and remembers how long each test takes
 # The listing in GitHub's Marketplace shows a blank square without these two.
@@ -9,16 +9,16 @@ branding:
   color: orange
 inputs:
   run:
-    description: What stands behind "npx purrallel", such as "playwright test"
+    description: What stands behind "npx purrallel", such as "playwright test" or "prove lake build"
     required: true
   folder:
-    description: The folder where the tests run
+    description: The folder where the command runs
     default: .
   key:
-    description: The key that "after" needs on a private repository. Nothing else needs one
+    description: The key that "after" and "prove" need on a private repository. Nothing else needs one
   version:
     description: The version of Purrallel. The default was tested together with this action
-    default: "0.14.0"
+    default: "0.15.0"
 runs:
   using: composite
   steps:
@@ -46,6 +46,13 @@ runs:
         path: ~/.cache/purrallel/*.json
         key: purrallel-
         restore-keys: purrallel-
+    # What Lean keeps of its proofs, in .lake. That is large, so it has entries of its own.
+    - if: startsWith(inputs.run, 'prove')
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/purrallel/proofs-*/
+        key: ${{ steps.suite.outputs.key }}proofs-
+        restore-keys: ${{ steps.suite.outputs.key }}proofs-
     - id: tests
       shell: bash
       working-directory: ${{ inputs.folder }}
@@ -63,3 +70,17 @@ runs:
       with:
         path: ~/.cache/purrallel/*.json
         key: ${{ steps.suite.outputs.key }}${{ steps.tests.outputs.now }}
+    # Only when this run added to it. Otherwise the entry from before is as good. Other provers keep nothing.
+    - id: proofs
+      if: ${{ !cancelled() && steps.tests.outputs.now && startsWith(inputs.run, 'prove') }}
+      shell: bash
+      env:
+        BEGAN: ${{ steps.tests.outputs.now }}
+      run: |
+        new=$(find ~/.cache/purrallel/proofs-*/ -newermt "@${BEGAN:0:10}" -print -quit 2>/dev/null || true)
+        echo "new=$new" >> "$GITHUB_OUTPUT"
+    - if: ${{ !cancelled() && steps.proofs.outputs.new }}
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/purrallel/proofs-*/
+        key: ${{ steps.suite.outputs.key }}proofs-${{ steps.tests.outputs.now }}
