@@ -16,9 +16,12 @@ inputs:
     default: .
   key:
     description: The key that "after" and "prove" need on a private repository. Nothing else needs one
+  token:
+    description: 'With it, "after" and "prove" comment on the pull request that broke something. The job needs "pull-requests: write" for that'
+    default: ${{ github.token }}
   version:
     description: The version of Purrallel. The default was tested together with this action
-    default: "0.15.0"
+    default: "0.16.0"
 runs:
   using: composite
   steps:
@@ -61,6 +64,8 @@ runs:
         PURRALLEL_VERSION: ${{ inputs.version }}
         # A workflow may set the variable itself, and an empty input must not wipe it out.
         PURRALLEL_KEY: ${{ inputs.key || env.PURRALLEL_KEY }}
+        # Only these two write a comment, so nothing else gets the token.
+        PURRALLEL_GITHUB_TOKEN: ${{ (startsWith(inputs.run, 'after') || startsWith(inputs.run, 'prove')) && inputs.token || '' }}
       run: |
         echo "now=$(date +%s%N)" >> "$GITHUB_OUTPUT"
         npx --yes --package="purrallel@$PURRALLEL_VERSION" --call "purrallel $PURRALLEL_RUN"
