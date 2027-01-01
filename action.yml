@@ -15,13 +15,13 @@ inputs:
     description: The folder where the command runs
     default: .
   key:
-    description: The key that "after" and "prove" need on a private repository. Nothing else needs one
+    description: The key that "after", "prove" and the history of your runs need on a private repository. Nothing else needs one
   token:
-    description: 'With it, "after" and "prove" comment on the pull request that broke something. The job needs "pull-requests: write" for that'
+    description: 'With it, "after" and "prove" comment on the pull request that broke something, and "after" and the copies keep a history of your runs. The job needs "pull-requests: write" for the one, and "contents: write" and "issues: write" for the other'
     default: ${{ github.token }}
   version:
     description: The version of Purrallel. The default was tested together with this action
-    default: "0.16.0"
+    default: "0.17.0"
 runs:
   using: composite
   steps:
@@ -64,8 +64,8 @@ runs:
         PURRALLEL_VERSION: ${{ inputs.version }}
         # A workflow may set the variable itself, and an empty input must not wipe it out.
         PURRALLEL_KEY: ${{ inputs.key || env.PURRALLEL_KEY }}
-        # Only these two write a comment, so nothing else gets the token.
-        PURRALLEL_GITHUB_TOKEN: ${{ (startsWith(inputs.run, 'after') || startsWith(inputs.run, 'prove')) && inputs.token || '' }}
+        # "why" has nothing to tell GitHub, so it does not get the token.
+        PURRALLEL_GITHUB_TOKEN: ${{ !startsWith(inputs.run, 'why') && inputs.token || '' }}
       run: |
         echo "now=$(date +%s%N)" >> "$GITHUB_OUTPUT"
         npx --yes --package="purrallel@$PURRALLEL_VERSION" --call "purrallel $PURRALLEL_RUN"
