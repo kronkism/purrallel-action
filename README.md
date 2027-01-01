@@ -1,6 +1,9 @@
 # Purrallel on GitHub Actions
 
-Runs a slow Playwright suite in sealed copies of your app side by side, on the machine you already pay for.
+- **What it does:** it runs a slow Playwright suite in sealed copies of your app side by side, on the machine you already pay for, and between runs it keeps what it learned, such as how long each test takes, in your own repository's cache.
+- **What it costs:** nothing, except for `purrallel after`, which names the merge that broke `main`: on a private repository it needs [a key](https://buy.polar.sh/polar_cl_Z9xPly9TV70hYzLe0zV08SmmAZCvGzOLBRfuM0rWQmQ), at $29 a month or $290 a year, with the first 14 days free.
+- **What it sends:** nothing to anybody but GitHub, except that `after` on a private repository sends your key and the repository's name to Polar, which sells the keys, once a week.
+- **What it saves:** 70 of [Uptime Kuma](https://github.com/louislam/uptime-kuma)'s 72 tests took 5.2 to 6.9 minutes as they are and 3.4 to 4.5 in copies, 30 to 35% less on each of five 2-core machines of GitHub, in first runs, which know nothing yet.
 
 ```yaml
 - uses: kronkism/purrallel-action@v1
@@ -22,13 +25,16 @@ It is kept in your own repository's cache, a few kB for each run, and goes nowhe
 | --------- | ------------------------------------------------------------ |
 | `run`     | The command, such as `playwright test --project=chromium`    |
 | `folder`  | The folder where the tests run, if it is not the top one     |
+| `key`     | The key that `after` needs on a private repository           |
 | `version` | Another version of Purrallel than the one in the table below |
+
+Keep the key as a secret and hand it over as `key: ${{ secrets.PURRALLEL_KEY }}`. The first run prints an id that belongs behind it. More on both is on [Purrallel's page](https://www.npmjs.com/package/purrallel), under Licence.
 
 ## Which version runs
 
 | Tag  | Purrallel |
 | ---- | --------- |
-| `v1` | 0.13.0    |
+| `v1` | 0.14.0    |
 
 Your runs do not change when npm gets a new version. `v1` moves only to a version that was tested together with this action. To rule out even that, write a commit of this repository in place of `v1`.
 

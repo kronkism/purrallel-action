@@ -1,5 +1,5 @@
 # Runs Purrallel, and keeps what it learned for the next run: how long each test takes, the last good commit on
-# main, and the day of the first run. A step that says "run:" cannot keep it, because GitHub gives the
+# main, and when the key was last found good. A step that says "run:" cannot keep it, because GitHub gives the
 # credentials of its cache only to actions.
 name: Purrallel for Playwright
 description: Runs a slow Playwright suite in sealed copies side by side, and remembers how long each test takes
@@ -14,9 +14,11 @@ inputs:
   folder:
     description: The folder where the tests run
     default: .
+  key:
+    description: The key that "after" needs on a private repository. Nothing else needs one
   version:
     description: The version of Purrallel. The default was tested together with this action
-    default: "0.13.0"
+    default: "0.14.0"
 runs:
   using: composite
   steps:
@@ -50,6 +52,8 @@ runs:
       env:
         PURRALLEL_RUN: ${{ inputs.run }}
         PURRALLEL_VERSION: ${{ inputs.version }}
+        # A workflow may set the variable itself, and an empty input must not wipe it out.
+        PURRALLEL_KEY: ${{ inputs.key || env.PURRALLEL_KEY }}
       run: |
         echo "now=$(date +%s%N)" >> "$GITHUB_OUTPUT"
         npx --yes --package="purrallel@$PURRALLEL_VERSION" --call "purrallel $PURRALLEL_RUN"
