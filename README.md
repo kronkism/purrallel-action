@@ -11,7 +11,7 @@
     run: playwright test
 ```
 
-Put this where your workflow runs `npx playwright test` now. Behind `run:` stands what you would write behind `npx purrallel`, with all its options. It needs Linux, such as `ubuntu-latest`. What Purrallel does and which options it has is on [its own page](https://www.npmjs.com/package/purrallel).
+Put this where your workflow runs `npx playwright test` now. Behind `run:` stands what you would write behind `npx purrallel`, with all its options. It needs Linux, such as `ubuntu-latest`. What Purrallel does and which options it has is in [its manual](https://kronkism.github.io/purrallel-issues/copies).
 
 ## What it adds to npx
 
@@ -39,7 +39,7 @@ permissions:
   issues: write
 ```
 
-On a private repository, this needs the key, also for runs in copies. They run without one as before, and write nothing. What a line holds is on [Purrallel's page](https://www.npmjs.com/package/purrallel), under "See a month of your tests".
+On a private repository, this needs the key, also for runs in copies. They run without one as before, and write nothing. What a line holds is on [a page of the manual](https://kronkism.github.io/purrallel-issues/history).
 
 ## Inputs
 
@@ -51,7 +51,7 @@ On a private repository, this needs the key, also for runs in copies. They run w
 | `token`   | What writes the comment and the history, if not the job's own token. `""` writes neither |
 | `version` | Another version of Purrallel than the one in the table below                             |
 
-Keep the key as a secret and hand it over as `key: ${{ secrets.PURRALLEL_KEY }}`. The first run prints an id that belongs behind it. More on both is on [Purrallel's page](https://www.npmjs.com/package/purrallel), under Licence.
+Keep the key as a secret and hand it over as `key: ${{ secrets.PURRALLEL_KEY }}`. The first run prints an id that belongs behind it. More on both is on [the key's page](https://kronkism.github.io/purrallel-issues/key).
 
 ## Which version runs
 
